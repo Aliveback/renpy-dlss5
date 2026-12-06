@@ -6,31 +6,17 @@ PAYLOAD_DIR="$REPO_DIR/payload"
 DATA_DIR="$HOME/.local/share/renpy-dlss5-pack"
 BIN_DIR="$HOME/.local/bin"
 APP_DIR="$HOME/.local/share/applications"
+RELEASE_URL="https://github.com/Aliveback/renpy-dlss5-linux/releases/latest/download/payload.tar.gz"
 
-REQUIRED_FILES=("dxgi.dll" "dlss5-feed.addon64" "renodx-dlss5.addon64" "nvngx_dlssnr.dll")
+mkdir -p "$PAYLOAD_DIR" "$DATA_DIR" "$BIN_DIR" "$APP_DIR"
 
-echo "==> Verificando arquivos em: $PAYLOAD_DIR"
-MISSING=0
-for f in "${REQUIRED_FILES[@]}"; do
-    if [[ ! -f "$PAYLOAD_DIR/$f" ]]; then
-        echo "  [FALTANDO] $f"
-        MISSING=1
-    fi
-done
-
-if [[ ! -f "$PAYLOAD_DIR/reshade-shaders/Shaders/DLSS5_Feed.fx" ]]; then
-    echo "  [FALTANDO] reshade-shaders/Shaders/DLSS5_Feed.fx"
-    MISSING=1
+if [[ ! -f "$PAYLOAD_DIR/dxgi.dll" ]]; then
+    echo "==> Baixando pacote de binarios da Release do GitHub..."
+    curl -fL "$RELEASE_URL" -o /tmp/renpy-dlss5-payload.tar.gz
+    tar -xzf /tmp/renpy-dlss5-payload.tar.gz -C "$PAYLOAD_DIR"
+    rm -f /tmp/renpy-dlss5-payload.tar.gz
 fi
 
-if [[ $MISSING -eq 1 ]]; then
-    echo ""
-    echo "Erro: Coloque os binarios do ReShade + RenoDX DLSS 5 dentro de '$PAYLOAD_DIR' antes de instalar."
-    echo "Consulte o README.md para a lista completa de arquivos."
-    exit 1
-fi
-
-mkdir -p "$DATA_DIR" "$BIN_DIR" "$APP_DIR"
 cp -rf "$PAYLOAD_DIR/"* "$DATA_DIR/"
 rm -f "$DATA_DIR/.gitkeep"
 
