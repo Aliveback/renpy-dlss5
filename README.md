@@ -5,7 +5,7 @@ Instalador automatizado (CLI + GUI para KDE/GNOME) para configurar **ReShade 6.8
 ## Instalacao em uma linha (sem precisar de git clone)
 
 ```bash
-curl -fsSL [https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh](https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh) | bash
+curl -fsSL https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh | bash
 ```
 
 ## O que este projeto resolve
