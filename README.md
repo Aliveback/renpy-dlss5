@@ -2,19 +2,17 @@
 
 Instalador automatizado (CLI + GUI para KDE/GNOME) para configurar **ReShade 6.8+**, **DLSS 5 Feed** e **RenoDX DLSS 5 Neural Rendering** em jogos baseados na engine **Ren'Py** rodando no Linux via **Steam (Proton)** com GPUs NVIDIA RTX.
 
+## Instalacao em uma linha (sem precisar de git clone)
+
+```bash
+curl -fsSL [https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh](https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh) | bash
+```
+
 ## O que este projeto resolve
 - Evita o fallback para WineD3D / emulacao de GPU antiga forcando o pipeline nativo **DXVK + NVAPI + NGX** via Steam Launch Options.
 - Configura automaticamente `NRStyle=0` no `ReShade.ini` para evitar falhas de leitura no `present path`.
 - Baixa automaticamente o pacote de binarios da Release oficial durante a instalacao.
 - Cria um atalho grafico (**Menu de Aplicativos > Jogos > Instalar DLSS 5 (Ren'Py)**) usando `kdialog` (KDE) ou `zenity` (GNOME) que copia as opcoes de inicializacao da Steam direto para o `Ctrl+V`.
-
-## Instalacao rapida
-
-```bash
-git clone [https://github.com/Aliveback/renpy-dlss5-linux.git](https://github.com/Aliveback/renpy-dlss5-linux.git)
-cd renpy-dlss5-linux
-./install.sh
-```
 
 ## Como aplicar em um jogo Ren'Py
 

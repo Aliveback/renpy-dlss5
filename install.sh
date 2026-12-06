@@ -1,24 +1,17 @@
 #!/usr/bin/env bash
 set -e
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PAYLOAD_DIR="$REPO_DIR/payload"
 DATA_DIR="$HOME/.local/share/renpy-dlss5-pack"
 BIN_DIR="$HOME/.local/bin"
 APP_DIR="$HOME/.local/share/applications"
 RELEASE_URL="https://github.com/Aliveback/renpy-dlss5-linux/releases/latest/download/payload.tar.gz"
 
-mkdir -p "$PAYLOAD_DIR" "$DATA_DIR" "$BIN_DIR" "$APP_DIR"
+mkdir -p "$DATA_DIR" "$BIN_DIR" "$APP_DIR"
 
-if [[ ! -f "$PAYLOAD_DIR/dxgi.dll" ]]; then
-    echo "==> Baixando pacote de binarios da Release do GitHub..."
-    curl -fL "$RELEASE_URL" -o /tmp/renpy-dlss5-payload.tar.gz
-    tar -xzf /tmp/renpy-dlss5-payload.tar.gz -C "$PAYLOAD_DIR"
-    rm -f /tmp/renpy-dlss5-payload.tar.gz
-fi
-
-cp -rf "$PAYLOAD_DIR/"* "$DATA_DIR/"
-rm -f "$DATA_DIR/.gitkeep"
+echo "==> Baixando pacote de binarios da Release do GitHub..."
+curl -fL "$RELEASE_URL" -o /tmp/renpy-dlss5-payload.tar.gz
+tar -xzf /tmp/renpy-dlss5-payload.tar.gz -C "$DATA_DIR"
+rm -f /tmp/renpy-dlss5-payload.tar.gz "$DATA_DIR/.gitkeep"
 
 if [[ -f "$DATA_DIR/ReShade.ini" ]]; then
     sed -i 's/^NRStyle=.*/NRStyle=0/' "$DATA_DIR/ReShade.ini"
