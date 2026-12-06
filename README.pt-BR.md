@@ -9,7 +9,7 @@ Instalador automatizado (CLI + GUI para KDE/GNOME) para configurar **ReShade 6.8
 Execute o comando abaixo no terminal (não precisa de `git clone`):
 
 ```bash
-curl -fsSL [https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh](https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh) | bash
+curl -fsSL https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh | bash
 ```
 
 ## Recursos e o que este projeto resolve
@@ -39,5 +39,5 @@ curl -fsSL [https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/i
 Para remover o pacote local, o comando de terminal e o atalho do menu do seu usuário:
 
 ```bash
-curl -fsSL [https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/uninstall.sh](https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/uninstall.sh) | bash
+curl -fsSL https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/uninstall.sh | bash
 ```
