@@ -4,7 +4,7 @@ set -e
 DATA_DIR="$HOME/.local/share/renpy-dlss5-pack"
 BIN_DIR="$HOME/.local/bin"
 APP_DIR="$HOME/.local/share/applications"
-RELEASE_URL="https://github.com/Aliveback/renpy-dlss5-linux/releases/latest/download/payload.tar.gz"
+RELEASE_URL="https://github.com/Aliveback/renpy-dlss5/releases/latest/download/payload.tar.gz"
 
 mkdir -p "$DATA_DIR" "$BIN_DIR" "$APP_DIR"
 

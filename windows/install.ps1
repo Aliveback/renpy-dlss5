@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 $DataDir = "$env:LOCALAPPDATA\renpy-dlss5-pack"
 $BinDir = "$env:LOCALAPPDATA\renpy-dlss5-bin"
-$ReleaseUrl = "https://github.com/Aliveback/renpy-dlss5-linux/releases/latest/download/payload.tar.gz"
+$ReleaseUrl = "https://github.com/Aliveback/renpy-dlss5/releases/latest/download/payload.tar.gz"
 $TempTar = "$env:TEMP\renpy-dlss5-payload.tar.gz"
 
 New-Item -ItemType Directory -Force -Path $DataDir, $BinDir | Out-Null

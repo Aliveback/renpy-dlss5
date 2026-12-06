@@ -6,12 +6,12 @@ Automated installer (CLI + GUI) to set up **ReShade 6.8+**, **DLSS 5 Feed**, and
 
 ### Linux (Bash / Fish / Zsh)
 ```bash
-curl -fsSL [https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh](https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/install.sh) | bash
+curl -fsSL [https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/install.sh](https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/install.sh) | bash
 ```
 
 ### Windows 10 / 11 (PowerShell)
 ```powershell
-irm [https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/windows/install.ps1](https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/windows/install.ps1) | iex
+irm [https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/windows/install.ps1](https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/windows/install.ps1) | iex
 ```
 
 ## Features & What It Solves
@@ -42,5 +42,5 @@ irm [https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/windows/
 
 ## Uninstalling
 
-* **Linux:** `curl -fsSL https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/uninstall.sh | bash`
-* **Windows (PowerShell):** `irm https://raw.githubusercontent.com/Aliveback/renpy-dlss5-linux/main/windows/uninstall.ps1 | iex`
+* **Linux:** `curl -fsSL https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/uninstall.sh | bash`
+* **Windows (PowerShell):** `irm https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/windows/uninstall.ps1 | iex`
