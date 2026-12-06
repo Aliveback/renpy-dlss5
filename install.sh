@@ -22,7 +22,7 @@ if command -v nvidia-smi >/dev/null 2>&1; then
 fi
 
 clear
-echo -e "\033[48;2;108;76;230m\033[1;38;2;255;255;255m DLSS 5 Neural Rendering for Ren'Py Manager \033[0m"
+echo -e "\033[48;2;108;76;230m\033[1;38;2;255;255;255m DLSS 5 Neural Rendering for Ren'Py \033[0m"
 echo ""
 echo -e "Detected GPU: \033[1;37m${GPU_NAME}\033[0m ${GPU_BADGE}"
 echo ""
@@ -105,7 +105,7 @@ install_to_game_tui() {
 
     detect_gpu
     clear
-    echo -e "\033[48;2;108;76;230m\033[1;38;2;255;255;255m DLSS 5 Neural Rendering for Ren'Py Manager \033[0m"
+    echo -e "\033[48;2;108;76;230m\033[1;38;2;255;255;255m DLSS 5 Neural Rendering for Ren'Py \033[0m"
     echo ""
     echo -e "Detected GPU: \033[1;37m${GPU_NAME}\033[0m ${GPU_BADGE}"
 
