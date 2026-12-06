@@ -1,3 +1,5 @@
+<p align="right"><strong>English</strong> | <a href="README.pt-BR.md">Português (Brasil)</a></p>
+
 # Ren'Py DLSS 5 Neural Rendering Installer for Linux (Steam / Proton)
 
 Automated installer (CLI + GUI for KDE/GNOME) to set up **ReShade 6.8+**, **DLSS 5 Feed**, and **RenoDX DLSS 5 Neural Rendering** in **Ren'Py** engine games running on Linux via **Steam (Proton)** with NVIDIA RTX GPUs.
