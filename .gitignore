@@ -1,0 +1,7 @@
+payload/*
+!payload/.gitkeep
+*.dll
+*.addon64
+*.fx
+*.exe
+*.log
