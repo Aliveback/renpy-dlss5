@@ -14,16 +14,6 @@ curl -fsSL [https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/install
 irm [https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/windows/install.ps1](https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/windows/install.ps1) | iex
 ```
 
-## Features & What It Solves
-- **Native RTX Pipeline:** Prevents WineD3D / legacy GPU fallback by forcing native **DXVK + NVAPI + NGX** DLL overrides via Steam Launch Options.
-- **Automatic Present Path Fix:** Sets `NRStyle=0` in `ReShade.ini` automatically to prevent swapchain/present path read failures.
-- **Zero-Setup Payload:** Automatically fetches and extracts the pre-configured binary bundle from the official GitHub Release during installation.
-- **Cross-Platform Desktop & CLI Integration:** Installs the `renpy-dlss5` command and adds a desktop/Start Menu launcher (**Install DLSS 5 (Ren'Py)**).
-
-## Requirements
-- **Linux:** Steam with **Proton Experimental** (or GE-Proton), proprietary NVIDIA drivers (`nvidia-utils`), and optional `kdialog`/`zenity` + `wl-clipboard`/`xclip`.
-- **Windows:** Windows 10 or 11 with an NVIDIA RTX GPU and up-to-date GeForce drivers.
-
 ## How to Apply to a Ren'Py Game
 
 ### On Linux (Steam / Proton)
@@ -40,7 +30,14 @@ irm [https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/windows/instal
 2. Launch the game using **`Play_with_DLSS5.bat`** created inside the game folder (forces `RENPY_RENDERER=angle_d3d11` so ReShade + DLSS 5 hook into DirectX 11).
 3. Press **Insert** in-game and enable **`DLSS5_Feed.fx`** under the **Home** tab.
 
-## Uninstalling
+## Removing DLSS 5 from a Specific Game
+
+* **Linux (CLI):** `renpy-dlss5 --remove "/path/to/game"`
+* **Linux (GUI):** Open **Application Menu > Games > Remove DLSS 5 from Game (Ren'Py)** (or run `renpy-dlss5 --remove --gui`).
+* **Windows (CLI):** `renpy-dlss5 -Remove "C:\Path\To\Game"`
+* **Windows (GUI):** Open **Start Menu > Remove DLSS 5 from Game (Ren'Py)** (or run `renpy-dlss5 -Remove -Gui`).
+
+## Uninstalling the Tool
 
 * **Linux:** `curl -fsSL https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/uninstall.sh | bash`
 * **Windows (PowerShell):** `irm https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/windows/uninstall.ps1 | iex`

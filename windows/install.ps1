@@ -43,7 +43,7 @@ if (Test-Path $IniPath) {
 }
 
 $InjectorScript = @"
-param([string]$GameDir, [switch]$Gui)
+param([string]$GameDir, [switch]$Gui, [switch]$Remove)
 $ErrorActionPreference = "Stop"
 $DataDir = "$env:LOCALAPPDATA\renpy-dlss5-pack"
 $Esc = [char]27
@@ -73,13 +73,13 @@ function Format-Bytes([long]$bytes) {
     return "$bytes B"
 }
 
-function Draw-GradientBar([int]$Current, [int]$Total, [string]$GameExe, [string]$Label, [string]$BytesInfo) {
+function Draw-GradientBar([int]$Current, [int]$Total, [string]$HeaderAction, [string]$GameExe, [string]$Label, [string]$BytesInfo) {
     $width = 36
     $pct = [int](($Current * 100) / $Total)
     $filled = [int](($Current * $width) / $Total)
     $empty = $width - $filled
 
-    [Console]::Write("$Esc[4;0H$Esc[2KInstalling components for $Esc[1;37m$GameExe$Esc[0m...")
+    [Console]::Write("$Esc[4;0H$Esc[2K$HeaderAction $Esc[1;37m$GameExe$Esc[0m...")
     [Console]::Write("$Esc[6;0H$Esc[2K$Esc[38;2;214;112;214m:::$Esc[0m $Label")
     [Console]::Write("$Esc[7;0H$Esc[2K$Esc[38;2;160;160;175mStep $Current/$Total$Esc[0m")
 
@@ -102,7 +102,7 @@ function Draw-GradientBar([int]$Current, [int]$Total, [string]$GameExe, [string]
 if ($Gui -or -not $GameDir) {
     Add-Type -AssemblyName System.Windows.Forms
     $Dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-    $Dialog.Description = "Select the RenPy game root folder"
+    $Dialog.Description = if ($Remove) { "Select the RenPy game folder to REMOVE DLSS 5" } else { "Select the RenPy game root folder" }
     if ($Dialog.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { exit 0 }
     $GameDir = $Dialog.SelectedPath
 }
@@ -125,39 +125,57 @@ $History = New-Object System.Collections.Generic.List[string]
 
 foreach ($Item in $Items) {
     $Step++
-    $SizeBytes = if ($Item.PSIsContainer) {
-        (Get-ChildItem $Item.FullName -Recurse -File | Measure-Object -Property Length -Sum).Sum
+    if ($Remove) {
+        $Label = "Removing $($Item.Name)..."
+        Draw-GradientBar -Current $Step -Total $Total -HeaderAction "Removing components from" -GameExe $GameExe -Label $Label -BytesInfo "Cleanup ($Step/$Total)"
+        Remove-Item -Path (Join-Path $GameDir $Item.Name) -Recurse -Force -ErrorAction SilentlyContinue
+        if (($Item.Name -eq "dlss5_settings.rpy") -and (Test-Path "$GameDir\game")) {
+            Remove-Item -Path "$GameDir\game\dlss5_settings.rpy", "$GameDir\game\dlss5_settings.rpyc" -Force -ErrorAction SilentlyContinue
+        }
+        $History.Add("Removed $($Item.Name)")
     } else {
-        $Item.Length
+        $SizeBytes = if ($Item.PSIsContainer) {
+            (Get-ChildItem $Item.FullName -Recurse -File | Measure-Object -Property Length -Sum).Sum
+        } else {
+            $Item.Length
+        }
+        $SizeStr = Format-Bytes ([long]$SizeBytes)
+        $Label = "Deploying $($Item.Name) ($SizeStr)..."
+        Draw-GradientBar -Current $Step -Total $Total -HeaderAction "Installing components for" -GameExe $GameExe -Label $Label -BytesInfo "$SizeStr / $SizeStr (100%)"
+        Copy-Item -Path $Item.FullName -Destination $GameDir -Recurse -Force
+        if (($Item.Name -eq "dlss5_settings.rpy") -and (Test-Path "$GameDir\game")) {
+            Copy-Item -Path $Item.FullName -Destination "$GameDir\game\" -Force
+        }
+        $History.Add($Label)
     }
-    $SizeStr = Format-Bytes ([long]$SizeBytes)
-    $Label = "Deploying $($Item.Name) ($SizeStr)..."
-    Draw-GradientBar -Current $Step -Total $Total -GameExe $GameExe -Label $Label -BytesInfo "$SizeStr / $SizeStr (100%)"
-    Copy-Item -Path $Item.FullName -Destination $GameDir -Recurse -Force
-    if (($Item.Name -eq "dlss5_settings.rpy") -and (Test-Path "$GameDir\game")) {
-        Copy-Item -Path $Item.FullName -Destination "$GameDir\game\" -Force
-    }
-    $History.Add($Label)
 
     [Console]::Write("$Esc[10;0H$Esc[J")
     $StartIdx = [Math]::Max(0, $History.Count - 5)
     for ($h = $StartIdx; $h -lt $History.Count; $h++) {
         Write-Host " $Esc[38;2;140;140;160m$([char]0x2022) $($History[$h])$Esc[0m"
     }
-    Start-Sleep -Milliseconds 80
+    Start-Sleep -Milliseconds 60
 }
 
 $LauncherBat = "$GameDir\Play_with_DLSS5.bat"
-"@echo off`r`nset RENPY_RENDERER=angle_d3d11`r`nfor %%f in (*.exe) do (`r`n  echo %%f | findstr /I \"dxwebsetup vcredist unins\" >nul || (start \"\" \"%%f\" & exit /b)`r`n)" | Set-Content -Encoding ASCII $LauncherBat
-
-Write-Host ""
-Write-Host "$Esc[1;38;2;46;230;133mInstallation complete for $GameExe!$Esc[0m"
-
-if ($Gui) {
-    Add-Type -AssemblyName System.Windows.Forms
-    [System.Windows.Forms.MessageBox]::Show("DLSS 5 + ReShade installed in:`n$GameDir`n`nLaunch the game using Play_with_DLSS5.bat inside the game folder to force DirectX 11!", "RenPy DLSS 5") | Out-Null
+if ($Remove) {
+    Remove-Item -Path $LauncherBat, "$GameDir\ReShade.log", "$GameDir\ReShadePreset.ini" -Force -ErrorAction SilentlyContinue
+    Write-Host ""
+    Write-Host "$Esc[1;38;2;46;230;133mDLSS 5 + ReShade removed from $GameExe!$Esc[0m"
+    if ($Gui) {
+        Add-Type -AssemblyName System.Windows.Forms
+        [System.Windows.Forms.MessageBox]::Show("DLSS 5 + ReShade files removed from:`n$GameDir", "RenPy DLSS 5") | Out-Null
+    }
 } else {
-    Write-Host "$Esc[38;2;255;200;80m==> Launch the game using: $LauncherBat$Esc[0m"
+    "@echo off`r`nset RENPY_RENDERER=angle_d3d11`r`nfor %%f in (*.exe) do (`r`n  echo %%f | findstr /I \"dxwebsetup vcredist unins\" >nul || (start \"\" \"%%f\" & exit /b)`r`n)" | Set-Content -Encoding ASCII $LauncherBat
+    Write-Host ""
+    Write-Host "$Esc[1;38;2;46;230;133mInstallation complete for $GameExe!$Esc[0m"
+    if ($Gui) {
+        Add-Type -AssemblyName System.Windows.Forms
+        [System.Windows.Forms.MessageBox]::Show("DLSS 5 + ReShade installed in:`n$GameDir`n`nLaunch the game using Play_with_DLSS5.bat inside the game folder to force DirectX 11!", "RenPy DLSS 5") | Out-Null
+    } else {
+        Write-Host "$Esc[38;2;255;200;80m==> Launch the game using: $LauncherBat$Esc[0m"
+    }
 }
 "@
 
@@ -170,12 +188,19 @@ if ($UserPath -notlike "*$BinDir*") {
 }
 
 $WshShell = New-Object -ComObject WScript.Shell
-$StartMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Install DLSS 5 (RenPy).lnk"
-$Shortcut = $WshShell.CreateShortcut($StartMenu)
-$Shortcut.TargetPath = "powershell.exe"
-$Shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$BinDir\renpy-dlss5.ps1`" -Gui"
-$Shortcut.IconLocation = "shell32.dll,14"
-$Shortcut.Save()
+$StartMenuInstall = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Install DLSS 5 (RenPy).lnk"
+$Shortcut1 = $WshShell.CreateShortcut($StartMenuInstall)
+$Shortcut1.TargetPath = "powershell.exe"
+$Shortcut1.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$BinDir\renpy-dlss5.ps1`" -Gui"
+$Shortcut1.IconLocation = "shell32.dll,14"
+$Shortcut1.Save()
+
+$StartMenuRemove = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Remove DLSS 5 from Game (RenPy).lnk"
+$Shortcut2 = $WshShell.CreateShortcut($StartMenuRemove)
+$Shortcut2.TargetPath = "powershell.exe"
+$Shortcut2.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$BinDir\renpy-dlss5.ps1`" -Remove -Gui"
+$Shortcut2.IconLocation = "shell32.dll,131"
+$Shortcut2.Save()
 
 Write-Host ""
-Write-Host "$Esc[1;38;2;46;230;133mSetup complete!$Esc[0m Run: $Esc[1;37mrenpy-dlss5 `"C:\Path\To\Game`"$Esc[0m"
+Write-Host "$Esc[1;38;2;46;230;133mSetup complete!$Esc[0m Run: $Esc[1;37mrenpy-dlss5 `"C:\Path\To\Game`"$Esc[0m or $Esc[1;37mrenpy-dlss5 -Remove `"C:\Path\To\Game`"$Esc[0m"
