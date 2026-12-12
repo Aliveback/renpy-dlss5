@@ -39,7 +39,7 @@ cat << 'EOF' > "$BIN_DIR/renpy-dlss5"
 set -e
 
 DATA_DIR="$HOME/.local/share/renpy-dlss5-pack"
-BASE_STEAM_OPTS=\x27PROTON_ENABLE_NVAPI=1 PROTON_ENABLE_NGX_UPDATER=1 DXVK_ENABLE_NVAPI=1 WINEDLLOVERRIDES="d3d11=n,b;dxgi=n,b;nvapi64=n,b;nvngx_dlss=n,b;nvngx_dlssnr=n,b;_nvngx=n,b" %command%'
+BASE_STEAM_OPTS='PROTON_ENABLE_NVAPI=1 PROTON_ENABLE_NGX_UPDATER=1 DXVK_ENABLE_NVAPI=1 WINEDLLOVERRIDES="d3d11=n,b;dxgi=n,b;nvapi64=n,b;nvngx_dlss=n,b;nvngx_dlssnr=n,b;_nvngx=n,b" %command%'
 
 detect_renpy_renderer() {
     if find "$1/lib" -maxdepth 2 -type d -name "py3-*" 2>/dev/null | grep -q .; then
@@ -60,7 +60,7 @@ generate_linux_launcher() {
     local renderer
     renderer="$(detect_renpy_renderer "$target_dir")"
     local fs_type
-    fs_type=$(stat -f -c %T "$target_dir" 2>/dev/null || df -T "$target_dir" | awk \x27NR==2 {print $2}\x27)
+    fs_type=$(stat -f -c %T "$target_dir" 2>/dev/null || df -T "$target_dir" | awk 'NR==2 {print $2}')
     local mount_line=""
     if [[ "$fs_type" =~ ^(exfat|msdos|vfat|ntfs|ntfs3|fuseblk)$ ]]; then
         mount_line="export STEAM_COMPAT_MOUNTS=\"$target_dir\""
@@ -80,9 +80,11 @@ LAUNCHER_EOF
     echo -e "\033[1;38;2;46;230;133m✔ Launcher created:\033[0m ${launcher_path} (Renderer: ${renderer}, FS: ${fs_type})"
 }
 
-copy_clipboard() { local STEAM_OPTS; STEAM_OPTS="$(get_steam_opts "$1")";
-    command -v wl-copy >/dev/null 2>&1 && printf "%s" "$STEAM_OPTS" | wl-copy && return 0
-    command -v xclip >/dev/null 2>&1 && printf "%s" "$STEAM_OPTS" | xclip -selection clipboard && return 0
+copy_clipboard() {
+    local opts
+    opts="$(get_steam_opts "$1")"
+    command -v wl-copy >/dev/null 2>&1 && printf "%s" "$opts" | wl-copy && return 0
+    command -v xclip >/dev/null 2>&1 && printf "%s" "$opts" | xclip -selection clipboard && return 0
     return 1
 }
 
