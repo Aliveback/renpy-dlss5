@@ -39,9 +39,48 @@ cat << 'EOF' > "$BIN_DIR/renpy-dlss5"
 set -e
 
 DATA_DIR="$HOME/.local/share/renpy-dlss5-pack"
-STEAM_OPTS='PROTON_ENABLE_NVAPI=1 PROTON_ENABLE_NGX_UPDATER=1 DXVK_ENABLE_NVAPI=1 WINEDLLOVERRIDES="d3d11=n,b;dxgi=n,b;nvapi64=n,b;nvngx_dlss=n,b;nvngx_dlssnr=n,b;_nvngx=n,b" %command%'
+BASE_STEAM_OPTS=\x27PROTON_ENABLE_NVAPI=1 PROTON_ENABLE_NGX_UPDATER=1 DXVK_ENABLE_NVAPI=1 WINEDLLOVERRIDES="d3d11=n,b;dxgi=n,b;nvapi64=n,b;nvngx_dlss=n,b;nvngx_dlssnr=n,b;_nvngx=n,b" %command%'
 
-copy_clipboard() {
+detect_renpy_renderer() {
+    if find "$1/lib" -maxdepth 2 -type d -name "py3-*" 2>/dev/null | grep -q .; then
+        echo "angle2"
+    else
+        echo "angle"
+    fi
+}
+
+get_steam_opts() {
+    echo "RENPY_RENDERER=$(detect_renpy_renderer "$1") ${BASE_STEAM_OPTS}"
+}
+
+generate_linux_launcher() {
+    local target_dir="$1"
+    local exe_file="$2"
+    local launcher_path="$target_dir/launch-dlss5.sh"
+    local renderer
+    renderer="$(detect_renpy_renderer "$target_dir")"
+    local fs_type
+    fs_type=$(stat -f -c %T "$target_dir" 2>/dev/null || df -T "$target_dir" | awk \x27NR==2 {print $2}\x27)
+    local mount_line=""
+    if [[ "$fs_type" =~ ^(exfat|msdos|vfat|ntfs|ntfs3|fuseblk)$ ]]; then
+        mount_line="export STEAM_COMPAT_MOUNTS=\"$target_dir\""
+    fi
+    cat <<LAUNCHER_EOF > "$launcher_path"
+#!/usr/bin/env bash
+cd "$target_dir" || exit 1
+$mount_line
+export RENPY_RENDERER="$renderer"
+export PROTON_ENABLE_NVAPI=1
+export PROTON_ENABLE_NGX_UPDATER=1
+export DXVK_ENABLE_NVAPI=1
+export WINEDLLOVERRIDES="d3d11=n,b;dxgi=n,b;nvapi64=n,b;nvngx_dlss=n,b;nvngx_dlssnr=n,b;_nvngx=n,b"
+exec umu-run "./$exe_file" "\$@"
+LAUNCHER_EOF
+    chmod +x "$launcher_path" 2>/dev/null || true
+    echo -e "\033[1;38;2;46;230;133m✔ Launcher created:\033[0m ${launcher_path} (Renderer: ${renderer}, FS: ${fs_type})"
+}
+
+copy_clipboard() { local STEAM_OPTS; STEAM_OPTS="$(get_steam_opts "$1")";
     command -v wl-copy >/dev/null 2>&1 && printf "%s" "$STEAM_OPTS" | wl-copy && return 0
     command -v xclip >/dev/null 2>&1 && printf "%s" "$STEAM_OPTS" | xclip -selection clipboard && return 0
     return 1
@@ -182,7 +221,7 @@ if [[ "$USE_GUI" -eq 1 ]]; then
         MSG="DLSS 5 + ReShade files removed from:\n$TARGET\n\nRemember to clear Steam Launch Options if no longer needed."
     else
         CLIP_MSG="Copy the Steam Launch Options manually from the terminal."
-        copy_clipboard && CLIP_MSG="Steam Launch Options have been copied to your clipboard (Ctrl+V)!"
+        copy_clipboard "$TARGET" && CLIP_MSG="Steam Launch Options have been copied to your clipboard (Ctrl+V)!"
         MSG="DLSS 5 + ReShade installed in:\n$TARGET\n\n$CLIP_MSG"
     fi
     if command -v kdialog >/dev/null 2>&1; then
@@ -205,7 +244,7 @@ fi
 TARGET="$(realpath "$RAW_TARGET")"
 process_game_tui "$TARGET" "$MODE"
 if [[ "$MODE" == "install" ]]; then
-    copy_clipboard && echo -e "\033[38;2;180;150;255m==> Steam Launch Options copied to clipboard (Ctrl+V)!\033[0m"
+    copy_clipboard "$TARGET" && echo -e "\033[38;2;180;150;255m==> Steam Launch Options copied to clipboard (Ctrl+V)!\033[0m"
     echo ""
     echo "Paste into Steam Launch Options:"
     echo "$STEAM_OPTS"
