@@ -167,7 +167,8 @@ if ($Remove) {
         [System.Windows.Forms.MessageBox]::Show("DLSS 5 + ReShade files removed from:`n$GameDir", "RenPy DLSS 5") | Out-Null
     }
 } else {
-    "@echo off`r`nset RENPY_RENDERER=angle_d3d11`r`nfor %%f in (*.exe) do (`r`n  echo %%f | findstr /I \"dxwebsetup vcredist unins\" >nul || (start \"\" \"%%f\" & exit /b)`r`n)" | Set-Content -Encoding ASCII $LauncherBat
+    $Renderer = if (Test-Path "$GameDir\lib\py3-*") { "angle2" } else { "angle" }
+    "@echo off`r`nset RENPY_RENDERER=$Renderer`r`nfor %%f in (*.exe) do (`r`n  echo %%f | findstr /I \"dxwebsetup vcredist unins\" >nul || (start \"\" \"%%f\" & exit /b)`r`n)" | Set-Content -Encoding ASCII $LauncherBat
     Write-Host ""
     Write-Host "$Esc[1;38;2;46;230;133mInstallation complete for $GameExe!$Esc[0m"
     if ($Gui) {

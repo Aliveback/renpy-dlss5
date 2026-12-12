@@ -27,7 +27,7 @@ irm [https://raw.githubusercontent.com/Aliveback/renpy-dlss5/main/windows/instal
 
 ### On Windows
 1. Open **Start Menu > Install DLSS 5 (Ren'Py)** and select the game's root folder (or run `renpy-dlss5 "C:\Path\To\Game"`).
-2. Launch the game using **`Play_with_DLSS5.bat`** created inside the game folder (forces `RENPY_RENDERER=angle_d3d11` so ReShade + DLSS 5 hook into DirectX 11).
+2. Launch the game using **`Play_with_DLSS5.bat`** created inside the game folder (auto-detects Ren'Py 8 (`RENPY_RENDERER=angle2`) or Ren'Py 7 (`RENPY_RENDERER=angle`) so ReShade + DLSS 5 hook into DirectX 11).
 3. Press **Insert** in-game and enable **`DLSS5_Feed.fx`** under the **Home** tab.
 
 ## Removing DLSS 5 from a Specific Game
